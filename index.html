@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<title>3v3 AI Battle</title>
+<style>
+  body { margin: 0; background: #12141a; color: #eee; font-family: sans-serif; display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100vh; }
+  #top { display: flex; justify-content: space-between; width: 1120px; padding: 8px 14px; background: #1e222d; border-radius: 6px; margin-bottom: 8px; box-sizing: border-box; font-weight: bold; }
+  #wrap { display: flex; gap: 8px; }
+  .panel { width: 150px; display: flex; flex-direction: column; gap: 6px; }
+  .card { background: #1e222d; padding: 6px; border-radius: 4px; font-size: 11px; border-left: 4px solid #555; }
+  .red { border-color: #f55; } .blue { border-color: #5af; } .dead { opacity: 0.4; }
+  .bar { height: 5px; background: #0f1115; margin: 3px 0; }
+  .hp { height: 100%; background: #4b7; } .ult { height: 100%; background: #ec4; }
+  canvas { background: #181b22; border: 2px solid #2d3343; border-radius: 6px; }
+  button { background: #2d3343; color: #fff; border: 1px solid #4a5568; padding: 4px 10px; border-radius: 4px; cursor: pointer; }
+</style>
+</head>
+<body>
+<div id="top">
+  <div><span style="color:#f55">RED <span id="sr">0</span></span> - FIRST TO 5 - <span style="color:#5af"><span id="sb">0</span> BLUE</span></div>
+  <div id="st">SET 1</div>
+  <div>
+    <button onclick="spd=1">1x</button><button onclick="spd=2">2x</button><button onclick="spd=4">4x</button>
+    <button onclick="reset()">RESET</button>
+  </div>
+</div>
+<div id="wrap">
+  <div id="pr" class="panel"></div>
+  <canvas id="cv" width="800" height="540"></canvas>
+  <div id="pb" class="panel"></div>
+</div>
+<script src="bot.js"></script>
+<script src="main.js"></script>
+</body>
+</html>
