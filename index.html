@@ -37,9 +37,6 @@
           <span class="status-dot" id="firebase-status-dot"></span>
           <span class="pill-value mono" id="firebase-status-text">LOCAL CPU</span>
         </div>
-        <button type="button" class="btn btn-outline btn-sm" id="btn-open-settings">
-          ⚙ API設定
-        </button>
       </div>
     </header>
 
@@ -129,18 +126,15 @@
 
               <div class="custom-slot-list" id="custom-slot-list"></div>
 
-              <!-- AI代募金 & シリアルコード解放ボックス -->
+              <!-- カンパお礼シリアルコード解放ボックス -->
               <div class="unlock-box" id="unlock-box">
                 <div class="unlock-box-info">
                   <div class="unlock-title">🧪 自由記入スロット拡張（2枠 → 5枠）</div>
-                  <p class="unlock-desc">AI API維持費のカンパで、より複雑な概念や素材の同時投入が可能になります。</p>
+                  <p class="unlock-desc">開発者のX（旧Twitter）等からAI代をカンパしてくれた方へのお礼として、1回使い切りの解放コードをお渡しします。</p>
                 </div>
                 <div class="unlock-actions">
-                  <a href="#" target="_blank" rel="noopener noreferrer" class="btn btn-amber btn-sm" id="btn-donate-stripe">
-                    ☕ AI代募金（300円 / PayPay対応）で5枠解放
-                  </a>
                   <div class="serial-form">
-                    <input type="text" id="serial-code-input" class="input-field mono" placeholder="シリアルコード入力" maxlength="40" />
+                    <input type="text" id="serial-code-input" class="input-field mono" placeholder="1回使い切りシリアルコードを入力" maxlength="40" />
                     <button type="button" class="btn btn-emerald btn-sm" id="btn-redeem-serial">
                       認証
                     </button>
@@ -369,12 +363,21 @@
       </section>
     </main>
 
-    <!-- フッター：横長バナー広告専用スペース -->
+    <!-- フッター：忍者AdMax広告 & 開発者向けオプション -->
     <footer class="lab-footer">
-      <div class="ad-banner-slot" id="footer-ad-slot" aria-label="広告スペース">
-        <span class="mono ad-label">SPONSORED AD SLOT (PC: 728×90 / MOBILE: 320×50)</span>
-        <span class="ad-hint">※収益化用バナー広告タグをここに配置してください</span>
+      <div class="ad-banner-wrap">
+        <!-- admax -->
+        <script src="https://adm.shinobi.jp/s/fcbd5cb9e7b2a129e89203f303cb3777"></script>
+        <!-- admax -->
       </div>
+      <details class="dev-options">
+        <summary class="mono">▸ 開発者・上級者向けオプション</summary>
+        <div class="dev-options-body">
+          <button type="button" class="btn btn-ghost btn-sm" id="btn-open-settings">
+            ⚙ 個人Gemini APIキー設定（任意）
+          </button>
+        </div>
+      </details>
       <div class="footer-copy mono">
         HUMAN TRANSMUTATION SIMULATOR (PROVISIONAL) // CLIENT-SIDE ALCHEMY ENGINE
       </div>
