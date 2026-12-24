@@ -17,7 +17,6 @@ import {
 } from "./materials.js";
 
 import {
-  STRIPE_DONATION_URL,
   isFirebaseConfigured,
   registerCharacterOnline,
   findMatchOpponent,
@@ -25,6 +24,17 @@ import {
   getTopRankings,
   redeemSerialCode
 } from "./firebase-config.js";
+
+// ▼ Cloudflare Workers デプロイ後にご自身の Worker URL に差し替えてください
+export const WORKER_ENDPOINT_URL = "https://jintai-rensei-worker.your-subdomain.workers.dev";
+
+function isWorkerConfigured() {
+  return Boolean(WORKER_ENDPOINT_URL && !WORKER_ENDPOINT_URL.includes("your-subdomain"));
+}
+
+function hasActiveAiEndpoint() {
+  return Boolean(state.settings.geminiKey || isWorkerConfigured());
+}
 
 // --- 定数・ストレージキー ---
 const STORAGE_KEYS = {
@@ -78,10 +88,6 @@ function init() {
   bindCodexEvents();
   bindBattleEvents();
   bindRankingEvents();
-
-  // Stripe リンク設定
-  const donateBtn = $("btn-donate-stripe");
-  if (donateBtn) donateBtn.href = STRIPE_DONATION_URL;
 
   updateHeaderStatus();
   renderMaterialList();
@@ -172,9 +178,11 @@ function updateHeaderStatus() {
 
   const hint = $("api-key-status-hint");
   if (state.settings.geminiKey) {
-    hint.textContent = `✓ Gemini APIキー設定済み（モデル: ${state.settings.llmModel}）`;
+    hint.textContent = `✓ 個人Gemini APIキー使用中（モデル: ${state.settings.llmModel}）`;
+  } else if (isWorkerConfigured()) {
+    hint.textContent = "✓ AI錬成エンジン接続済み（即プレイ可能）";
   } else {
-    hint.textContent = "※APIキー未設定のためローカル簡易錬成モードで動作します（右上「⚙ API設定」からGeminiキーを設定可能）";
+    hint.textContent = "※ローカル簡易シミュレーションで動作中（Worker URL設定で本番AI判定が有効になります）";
   }
 }
 
@@ -599,7 +607,7 @@ async function handleTransmute() {
   try {
     $("loading-phase-text").textContent = "ANALYZING ATOMIC RATIO & HUMANITY...";
     let aiResult;
-    if (state.settings.geminiKey) {
+    if (hasActiveAiEndpoint()) {
       aiResult = await callGeminiTransmute(totalKg, activeMaterials, activeCustom);
     } else {
       aiResult = simulateLocalTransmute(totalKg, activeMaterials, activeCustom);
@@ -680,22 +688,41 @@ ${customText}
 6. personality_and_ability (string): 性格、特殊能力、弱点の解説（日本語・120〜200文字）。質量に応じた物理的限界（例：1gの素材は極小サイズなど）も反映すること。
 7. image_prompt (string): 画像生成AIに渡す英語プロンプト。humanity_scoreが50以上なら "human character" ベース、50未満なら "eldritch monster / alchemical creature" ベースにし、画風は "dark alchemy laboratory concept art, dramatic moody lighting, detailed illustration, clean background" で統一すること。`;
 
-  const url = `https://generativelanguage.googleapis.com/v1beta/models/${state.settings.llmModel}:generateContent?key=${encodeURIComponent(state.settings.geminiKey)}`;
-  const res = await fetch(url, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
-      contents: [{ parts: [{ text: prompt }] }],
-      generationConfig: {
-        responseMimeType: "application/json",
-        temperature: 0.7
-      }
-    })
-  });
+  return requestGeminiContent(prompt, 0.7);
+}
+
+async function requestGeminiContent(prompt, temperature = 0.7) {
+  const payload = {
+    contents: [{ parts: [{ text: prompt }] }],
+    generationConfig: {
+      responseMimeType: "application/json",
+      temperature
+    }
+  };
+
+  let res;
+  if (state.settings.geminiKey) {
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/${state.settings.llmModel}:generateContent?key=${encodeURIComponent(state.settings.geminiKey)}`;
+    res = await fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload)
+    });
+  } else {
+    res = await fetch(WORKER_ENDPOINT_URL, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        action: "generateContent",
+        model: state.settings.llmModel,
+        payload
+      })
+    });
+  }
 
   if (!res.ok) {
     const errText = await res.text();
-    throw new Error(`Gemini API エラー (${res.status}): ${errText.slice(0, 140)}`);
+    throw new Error(`AI API エラー (${res.status}): ${errText.slice(0, 140)}`);
   }
 
   const data = await res.json();
@@ -757,17 +784,32 @@ async function generateSpecimenImage(imagePrompt, isHuman) {
   const mode = state.settings.imageMode;
   if (mode === "svg") return "";
 
-  if (mode === "imagen" && state.settings.geminiKey) {
+  if (mode === "imagen" && hasActiveAiEndpoint()) {
     try {
-      const url = `https://generativelanguage.googleapis.com/v1beta/models/imagen-3.0-generate-002:predict?key=${encodeURIComponent(state.settings.geminiKey)}`;
-      const res = await fetch(url, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          instances: [{ prompt: imagePrompt }],
-          parameters: { sampleCount: 1, aspectRatio: "1:1" }
-        })
-      });
+      const payload = {
+        instances: [{ prompt: imagePrompt }],
+        parameters: { sampleCount: 1, aspectRatio: "1:1" }
+      };
+
+      let res;
+      if (state.settings.geminiKey) {
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/imagen-3.0-generate-002:predict?key=${encodeURIComponent(state.settings.geminiKey)}`;
+        res = await fetch(url, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+      } else {
+        res = await fetch(WORKER_ENDPOINT_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            action: "generateImage",
+            payload
+          })
+        });
+      }
+
       if (res.ok) {
         const data = await res.json();
         const b64 = data?.predictions?.[0]?.bytesBase64Encoded;
@@ -960,7 +1002,7 @@ async function startRankedBattle() {
     setupBattleCards(playerChar, opponent);
 
     let battleOutcome;
-    if (state.settings.geminiKey) {
+    if (hasActiveAiEndpoint()) {
       battleOutcome = await callGeminiBattleJudge(playerChar, opponent);
     } else {
       battleOutcome = simulateLocalBattle(playerChar, opponent);
@@ -1058,26 +1100,7 @@ async function callGeminiBattleJudge(player, enemy) {
 }
 ※turnsは必ず3〜5個、最終ターンの敗者側HPは0にすること。`;
 
-  const url = `https://generativelanguage.googleapis.com/v1beta/models/${state.settings.llmModel}:generateContent?key=${encodeURIComponent(state.settings.geminiKey)}`;
-  const res = await fetch(url, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
-      contents: [{ parts: [{ text: prompt }] }],
-      generationConfig: {
-        responseMimeType: "application/json",
-        temperature: 0.75
-      }
-    })
-  });
-
-  if (!res.ok) {
-    throw new Error(`バトルジャッジAPIエラー (${res.status})`);
-  }
-
-  const data = await res.json();
-  const raw = data?.candidates?.[0]?.content?.parts?.[0]?.text || "{}";
-  return JSON.parse(extractJsonString(raw));
+  return requestGeminiContent(prompt, 0.75);
 }
 
 function simulateLocalBattle(player, enemy) {
