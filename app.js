@@ -25,7 +25,7 @@ import {
   redeemSerialCode
 } from "./firebase-config.js";
 
-// ▼ Cloudflare Workers デプロイ後にご自身の Worker URL に差し替えてください
+// Cloudflare Workers エンドポイントURL
 export const WORKER_ENDPOINT_URL = "https://jintai-rensei.destroy-nhk-now.workers.dev";
 
 function isWorkerConfigured() {
