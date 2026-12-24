@@ -8,7 +8,7 @@
  * Cloudflare Workers のダッシュボードエディタへ直接貼り付けてデプロイしてください。
  */
 
-const GEMINI_API_KEY = "AQ.Ab8RN6KCOyuuCFozGuSjC2-83LWW7GrHBFncxbuNCGsCM1SMTQ";
+const GEMINI_API_KEY = "AQ.Ab8RN6Ju_PAosb5RaxhnYnoIPB97KmeCybVHYQ94_m3vQ_sY4A";
 
 const ALLOWED_MODELS = new Set([
   "gemini-2.5-flash",
