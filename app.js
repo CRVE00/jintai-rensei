@@ -26,7 +26,7 @@ import {
 } from "./firebase-config.js";
 
 // ▼ Cloudflare Workers デプロイ後にご自身の Worker URL に差し替えてください
-export const WORKER_ENDPOINT_URL = "https://jintai-rensei.destroy-nhk-now.workers.dev/";
+export const WORKER_ENDPOINT_URL = "https://jintai-rensei.destroy-nhk-now.workers.dev";
 
 function isWorkerConfigured() {
   return Boolean(WORKER_ENDPOINT_URL && !WORKER_ENDPOINT_URL.includes("your-subdomain"));
