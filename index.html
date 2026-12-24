@@ -3,73 +3,157 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>人体錬成シミュレーター（仮）| ALCHEMICAL TELEMETRY LAB</title>
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'><circle cx='24' cy='24' r='20' fill='%230a0d11' stroke='%23f5a623' stroke-width='3'/><polygon points='24,8 39,34 9,34' fill='none' stroke='%23f5a623' stroke-width='2.5'/></svg>" />
+  <title>人体錬成シミュレーター（仮）</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'><circle cx='24' cy='24' r='20' fill='%2307090e' stroke='%23e8b04b' stroke-width='3'/><polygon points='24,8 39,34 9,34' fill='none' stroke='%23e8b04b' stroke-width='2.5'/></svg>" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Noto+Sans+JP:wght@400;500;700;900&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=JetBrains+Mono:wght@400;600&family=Noto+Sans+JP:wght@400;500;700;900&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
+  <!-- 背景演出レイヤー：錬金術の魔法陣・奥行きグリッド・浮遊粒子 -->
+  <div class="alchemy-bg" aria-hidden="true">
+    <div class="bg-depth-glow"></div>
+    <div class="bg-floor-grid"></div>
+    <div class="bg-light-shaft"></div>
+
+    <!-- 中央の大型回転魔法陣 -->
+    <div class="magic-circle-wrap">
+      <svg class="magic-circle circle-outer" viewBox="0 0 600 600">
+        <defs>
+          <radialGradient id="circleGlow" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#f0b44c" stop-opacity="0.22" />
+            <stop offset="65%" stop-color="#38bdf8" stop-opacity="0.06" />
+            <stop offset="100%" stop-color="#000000" stop-opacity="0" />
+          </radialGradient>
+        </defs>
+        <circle cx="300" cy="300" r="285" fill="url(#circleGlow)" />
+        <circle cx="300" cy="300" r="276" fill="none" stroke="currentColor" stroke-width="1" stroke-opacity="0.45" />
+        <circle cx="300" cy="300" r="264" fill="none" stroke="currentColor" stroke-width="1.2" stroke-dasharray="4 10" stroke-opacity="0.55" />
+        <circle cx="300" cy="300" r="242" fill="none" stroke="currentColor" stroke-width="0.9" stroke-opacity="0.35" />
+        <circle cx="300" cy="300" r="218" fill="none" stroke="currentColor" stroke-width="1.4" stroke-dasharray="24 8 2 8" stroke-opacity="0.4" />
+        <!-- 12方位ノード -->
+        <g stroke="currentColor" stroke-width="1" fill="none" stroke-opacity="0.5">
+          <line x1="300" y1="24" x2="300" y2="58" />
+          <line x1="300" y1="542" x2="300" y2="576" />
+          <line x1="24" y1="300" x2="58" y2="300" />
+          <line x1="542" y1="300" x2="576" y2="300" />
+          <line x1="105" y1="105" x2="129" y2="129" />
+          <line x1="471" y1="471" x2="495" y2="495" />
+          <line x1="495" y1="105" x2="471" y2="129" />
+          <line x1="129" y1="471" x2="105" y2="495" />
+        </g>
+        <g fill="currentColor" fill-opacity="0.65">
+          <circle cx="300" cy="58" r="4" />
+          <circle cx="300" cy="542" r="4" />
+          <circle cx="58" cy="300" r="4" />
+          <circle cx="542" cy="300" r="4" />
+          <circle cx="129" cy="129" r="3" />
+          <circle cx="471" cy="471" r="3" />
+          <circle cx="471" cy="129" r="3" />
+          <circle cx="129" cy="471" r="3" />
+        </g>
+        <!-- ルーン装飾テキスト -->
+        <path id="runeRingPath" d="M 300,300 m -252,0 a 252,252 0 1,1 504,0 a 252,252 0 1,1 -504,0" fill="none" />
+        <text fill="currentColor" fill-opacity="0.45" font-size="11" letter-spacing="14" font-family="Cinzel, serif">
+          <textPath href="#runeRingPath" startOffset="0%">
+            IGNIS · AQUA · AER · TERRA · SULFUR · MERCURIUS · SAL · ANIMA ·
+          </textPath>
+        </text>
+      </svg>
+
+      <!-- 逆回転する内陣 -->
+      <svg class="magic-circle circle-inner" viewBox="0 0 600 600">
+        <circle cx="300" cy="300" r="196" fill="none" stroke="currentColor" stroke-width="1" stroke-opacity="0.42" />
+        <!-- 六芒星 -->
+        <polygon points="300,104 470,398 130,398" fill="none" stroke="currentColor" stroke-width="1.2" stroke-opacity="0.52" />
+        <polygon points="300,496 130,202 470,202" fill="none" stroke="currentColor" stroke-width="1.2" stroke-opacity="0.38" />
+        <!-- 正方形幾何学 -->
+        <rect x="200" y="200" width="200" height="200" fill="none" stroke="currentColor" stroke-width="0.8" stroke-opacity="0.3" transform="rotate(45 300 300)" />
+        <circle cx="300" cy="300" r="112" fill="none" stroke="currentColor" stroke-width="1" stroke-dasharray="6 6" stroke-opacity="0.45" />
+        <circle cx="300" cy="300" r="56" fill="none" stroke="currentColor" stroke-width="1.2" stroke-opacity="0.5" />
+        <!-- 頂点サークル -->
+        <circle cx="300" cy="104" r="7" fill="none" stroke="currentColor" stroke-width="1" stroke-opacity="0.6" />
+        <circle cx="470" cy="398" r="7" fill="none" stroke="currentColor" stroke-width="1" stroke-opacity="0.6" />
+        <circle cx="130" cy="398" r="7" fill="none" stroke="currentColor" stroke-width="1" stroke-opacity="0.6" />
+        <circle cx="300" cy="496" r="5" fill="none" stroke="currentColor" stroke-width="1" stroke-opacity="0.45" />
+        <circle cx="130" cy="202" r="5" fill="none" stroke="currentColor" stroke-width="1" stroke-opacity="0.45" />
+        <circle cx="470" cy="202" r="5" fill="none" stroke="currentColor" stroke-width="1" stroke-opacity="0.45" />
+      </svg>
+    </div>
+
+    <!-- 浮遊する錬金粒子 -->
+    <div class="alchemy-particles">
+      <i style="--x:6%;  --s:3px; --d:18s; --delay:-2s;  --c:#f0b44c;"></i>
+      <i style="--x:12%; --s:2px; --d:24s; --delay:-9s;  --c:#67e8f9;"></i>
+      <i style="--x:18%; --s:4px; --d:21s; --delay:-5s;  --c:#f0b44c;"></i>
+      <i style="--x:24%; --s:2px; --d:16s; --delay:-12s; --c:#fde68a;"></i>
+      <i style="--x:30%; --s:3px; --d:27s; --delay:-7s;  --c:#38bdf8;"></i>
+      <i style="--x:36%; --s:2px; --d:19s; --delay:-1s;  --c:#f0b44c;"></i>
+      <i style="--x:42%; --s:4px; --d:23s; --delay:-15s; --c:#fcd34d;"></i>
+      <i style="--x:48%; --s:2px; --d:20s; --delay:-4s;  --c:#67e8f9;"></i>
+      <i style="--x:54%; --s:3px; --d:25s; --delay:-10s; --c:#f0b44c;"></i>
+      <i style="--x:60%; --s:2px; --d:17s; --delay:-6s;  --c:#fde68a;"></i>
+      <i style="--x:66%; --s:4px; --d:22s; --delay:-14s; --c:#38bdf8;"></i>
+      <i style="--x:72%; --s:2px; --d:26s; --delay:-3s;  --c:#f0b44c;"></i>
+      <i style="--x:78%; --s:3px; --d:18s; --delay:-11s; --c:#fcd34d;"></i>
+      <i style="--x:84%; --s:2px; --d:24s; --delay:-8s;  --c:#67e8f9;"></i>
+      <i style="--x:90%; --s:3px; --d:20s; --delay:-16s; --c:#f0b44c;"></i>
+      <i style="--x:95%; --s:2px; --d:23s; --delay:-13s; --c:#fde68a;"></i>
+      <i style="--x:15%; --s:3px; --d:29s; --delay:-18s; --c:#f0b44c;"></i>
+      <i style="--x:39%; --s:2px; --d:28s; --delay:-19s; --c:#38bdf8;"></i>
+      <i style="--x:63%; --s:3px; --d:30s; --delay:-17s; --c:#f0b44c;"></i>
+      <i style="--x:82%; --s:4px; --d:27s; --delay:-20s; --c:#fcd34d;"></i>
+    </div>
+
+    <div class="bg-vignette"></div>
+  </div>
+
   <div class="lab-shell">
-    <!-- ヘッダー計器盤 -->
+    <!-- シンプルなヘッダー -->
     <header class="lab-header">
       <div class="header-brand">
         <div class="alchemy-emblem" aria-hidden="true">
-          <svg viewBox="0 0 48 48" width="38" height="38">
-            <circle cx="24" cy="24" r="21" fill="none" stroke="currentColor" stroke-width="1.5" stroke-dasharray="4 2"/>
-            <polygon points="24,5 41,34 7,34" fill="none" stroke="currentColor" stroke-width="1.5"/>
-            <circle cx="24" cy="24" r="7" fill="none" stroke="currentColor" stroke-width="1.5"/>
+          <svg viewBox="0 0 48 48" width="32" height="32">
+            <circle cx="24" cy="24" r="21" fill="none" stroke="currentColor" stroke-width="1.5" stroke-dasharray="4 3"/>
+            <polygon points="24,6 40,34 8,34" fill="none" stroke="currentColor" stroke-width="1.5"/>
+            <circle cx="24" cy="24" r="6" fill="none" stroke="currentColor" stroke-width="1.5"/>
           </svg>
         </div>
-        <div>
-          <div class="brand-code">UNIT-01 // TRANSMUTATION &amp; TELEMETRY</div>
-          <h1 class="brand-title">人体錬成シミュレーター<span class="tag-beta">（仮）</span></h1>
-        </div>
+        <h1 class="brand-title">人体錬成シミュレーター<span class="tag-beta">（仮）</span></h1>
       </div>
 
       <div class="header-telemetry">
-        <div class="telemetry-pill" title="ブラウザに保存されたプレイヤー識別ID">
-          <span class="pill-label">OPERATOR ID</span>
-          <span class="pill-value mono" id="header-player-id">----</span>
-        </div>
-        <div class="telemetry-pill" id="firebase-status-pill" title="オンライン対戦データベース接続状態">
+        <span class="meta-chip mono" title="プレイヤー識別ID" id="header-player-id">----</span>
+        <span class="meta-chip status-chip" id="firebase-status-pill" title="接続状態">
           <span class="status-dot" id="firebase-status-dot"></span>
-          <span class="pill-value mono" id="firebase-status-text">LOCAL CPU</span>
-        </div>
+          <span class="mono" id="firebase-status-text">LOCAL CPU</span>
+        </span>
       </div>
     </header>
 
-    <!-- ナビゲーションタブ -->
+    <!-- ナビゲーション -->
     <nav class="lab-nav" role="tablist" aria-label="メインメニュー">
-      <button type="button" class="nav-tab active" data-tab="lab" role="tab" aria-selected="true">
-        <span class="tab-num mono">01</span> 錬成ラボ
-      </button>
+      <button type="button" class="nav-tab active" data-tab="lab" role="tab" aria-selected="true">錬成ラボ</button>
       <button type="button" class="nav-tab" data-tab="codex" role="tab" aria-selected="false">
-        <span class="tab-num mono">02</span> 標本図鑑 <span class="badge-count mono" id="codex-count">0</span>
+        図鑑 <span class="badge-count mono" id="codex-count">0</span>
       </button>
-      <button type="button" class="nav-tab" data-tab="battle" role="tab" aria-selected="false">
-        <span class="tab-num mono">03</span> レート戦
-      </button>
-      <button type="button" class="nav-tab" data-tab="ranking" role="tab" aria-selected="false">
-        <span class="tab-num mono">04</span> ランキング
-      </button>
+      <button type="button" class="nav-tab" data-tab="battle" role="tab" aria-selected="false">レート戦</button>
+      <button type="button" class="nav-tab" data-tab="ranking" role="tab" aria-selected="false">ランキング</button>
     </nav>
 
     <!-- メインコンテンツ -->
     <main class="lab-main">
       <!-- ==================== 01. 錬成ラボ ==================== -->
       <section id="view-lab" class="lab-view active">
-        <!-- 重量計測メーターパネル -->
+        <!-- シンプルな総重量ゲージ -->
         <div class="panel gauge-panel">
           <div class="gauge-header">
-            <div>
-              <span class="panel-code">MASS TELEMETRY // 許容範囲: 0.1kg 〜 1,000.0kg</span>
-              <div class="mass-readout">
-                <span class="mass-number mono" id="total-weight-kg">0.00</span>
-                <span class="mass-unit mono">kg</span>
-                <span class="mass-grams mono" id="total-weight-g">(0 g)</span>
-              </div>
+            <div class="mass-readout">
+              <span class="mass-label">総重量</span>
+              <span class="mass-number mono" id="total-weight-kg">0.00</span>
+              <span class="mass-unit mono">kg</span>
+              <span class="mass-grams mono" id="total-weight-g">(0 g)</span>
             </div>
             <div class="mass-status-badge mono" id="mass-status-badge">計測待機</div>
           </div>
@@ -77,25 +161,21 @@
             <div class="gauge-bar-fill" id="mass-gauge-fill" style="width: 0%;"></div>
           </div>
           <div class="gauge-scale mono">
-            <span>0.1 kg (MIN)</span>
-            <span>60 kg (STD ADULT)</span>
-            <span>1,000 kg (MAX)</span>
+            <span>0.1 kg</span>
+            <span>上限 1,000 kg</span>
           </div>
           <p class="validation-warning hidden" id="weight-warning-msg"></p>
         </div>
 
-        <!-- ラボ2カラム：配合コントロール & 結果カード -->
+        <!-- 2カラム：配合 & 結果 -->
         <div class="lab-grid">
-          <!-- 左：素材配合パネル -->
+          <!-- 左：配合 -->
           <div class="panel">
             <div class="panel-head">
-              <div>
-                <span class="panel-code">CHAMBER A // 基礎・元素配合</span>
-                <h2 class="panel-title">投入素材リスト</h2>
-              </div>
+              <h2 class="panel-title">素材の配合</h2>
               <div class="preset-actions">
                 <button type="button" class="btn btn-amber btn-sm" id="btn-preset-adult">
-                  ⚡ 標準成人(約60kg)黄金比
+                  標準成人(60kg)
                 </button>
                 <button type="button" class="btn btn-ghost btn-sm" id="btn-reset-materials">
                   リセット
@@ -107,34 +187,31 @@
 
             <div class="catalog-trigger-row">
               <button type="button" class="btn btn-outline btn-block" id="btn-open-catalog">
-                ＋ 素材を追加（全118元素・液体・特殊素材）
+                ＋ 素材を追加（全118元素・特殊素材）
               </button>
             </div>
 
-            <!-- 自由記入欄（概念・カスタム素材） -->
+            <!-- 自由記入欄 -->
             <div class="custom-slots-section">
               <div class="custom-slots-head">
-                <div>
-                  <span class="panel-code">CHAMBER B // 自由物質・概念投入</span>
-                  <h3 class="panel-title-sm">自由記入スロット <span class="mono slot-counter" id="slot-counter">0 / 2 枠</span></h3>
-                </div>
+                <h3 class="panel-title-sm">自由記入枠 <span class="mono slot-counter" id="slot-counter">0 / 2 枠</span></h3>
                 <button type="button" class="btn btn-outline btn-sm" id="btn-add-custom-slot">
-                  ＋ 自由枠を追加
+                  ＋ 追加
                 </button>
               </div>
-              <p class="helper-text">※プロンプト保護のため物質名は最大20文字まで入力できます。</p>
+              <p class="helper-text">好きな物質名・概念を最大20文字まで投入できます。</p>
 
               <div class="custom-slot-list" id="custom-slot-list"></div>
 
-              <!-- カンパお礼シリアルコード解放ボックス -->
+              <!-- カンパお礼シリアルコード解放 -->
               <div class="unlock-box" id="unlock-box">
                 <div class="unlock-box-info">
-                  <div class="unlock-title">🧪 自由記入スロット拡張（2枠 → 5枠）</div>
+                  <div class="unlock-title">自由枠の拡張（2枠 → 5枠）</div>
                   <p class="unlock-desc">開発者のX（旧Twitter）等からAI代をカンパしてくれた方へのお礼として、1回使い切りの解放コードをお渡しします。</p>
                 </div>
                 <div class="unlock-actions">
                   <div class="serial-form">
-                    <input type="text" id="serial-code-input" class="input-field mono" placeholder="1回使い切りシリアルコードを入力" maxlength="40" />
+                    <input type="text" id="serial-code-input" class="input-field mono" placeholder="シリアルコードを入力" maxlength="40" />
                     <button type="button" class="btn btn-emerald btn-sm" id="btn-redeem-serial">
                       認証
                     </button>
@@ -144,7 +221,7 @@
               </div>
             </div>
 
-            <!-- 錬成実行ボタン -->
+            <!-- 錬成ボタン -->
             <div class="transmute-submit-area">
               <button type="button" class="btn btn-primary btn-lg btn-block" id="btn-transmute" disabled>
                 ⚗️ 人体錬成を実行する
@@ -153,45 +230,42 @@
             </div>
           </div>
 
-          <!-- 右：錬成結果カード -->
+          <!-- 右：結果カード -->
           <div class="panel result-panel">
             <div class="panel-head">
-              <div>
-                <span class="panel-code">OUTPUT // 錬成結果モニタ</span>
-                <h2 class="panel-title">生成個体データ</h2>
-              </div>
+              <h2 class="panel-title">錬成結果</h2>
             </div>
 
             <div id="result-empty" class="result-empty">
-              <div class="empty-circle mono">NO SPECIMEN</div>
-              <p>左側の計測チャンバーで素材を配合し、「人体錬成を実行する」を押してください。</p>
-              <p class="sub-note">※合計重量が 0.1kg 〜 1,000kg の範囲内である必要があります。</p>
+              <div class="empty-circle mono">WAITING</div>
+              <p>素材を配合して「人体錬成を実行する」を押してください。</p>
+              <p class="sub-note">合計重量 0.1kg 〜 1,000kg の範囲で実行できます。</p>
             </div>
 
             <div id="result-loading" class="result-loading hidden">
               <div class="spinner-ring"></div>
-              <p class="mono" id="loading-phase-text">TRANSMUTATION IN PROGRESS...</p>
-              <p class="sub-note">AIによる人間度判定・個体構築・イラスト生成を実行中</p>
+              <p class="mono" id="loading-phase-text">TRANSMUTING...</p>
+              <p class="sub-note">人間度判定とイラスト生成を実行中</p>
             </div>
 
             <article id="transmute-result-card" class="result-card hidden">
               <div class="result-image-wrap">
                 <img id="res-image" alt="錬成結果イラスト" class="hidden" />
                 <div id="res-image-fallback" class="image-fallback"></div>
-                <span class="league-badge mono" id="res-league-badge">HUMAN LEAGUE</span>
+                <span class="league-badge mono" id="res-league-badge">HUMAN</span>
               </div>
 
               <div class="result-body">
                 <div class="res-top-meta mono">
-                  <span>WEIGHT: <strong id="res-weight">0.0</strong> kg</span>
-                  <span>RATING: <strong id="res-rating">1500</strong></span>
+                  <span>体重 <strong id="res-weight">0.0</strong> kg</span>
+                  <span>レート <strong id="res-rating">1500</strong></span>
                 </div>
 
                 <h3 class="res-name" id="res-name">名称未定</h3>
 
                 <div class="humanity-meter-box">
                   <div class="humanity-meter-head">
-                    <span class="mono">人間度 (HUMANITY SCORE)</span>
+                    <span>人間度</span>
                     <span class="mono humanity-val" id="res-humanity-score">0%</span>
                   </div>
                   <div class="humanity-track">
@@ -200,20 +274,20 @@
                 </div>
 
                 <div class="res-section">
-                  <h4>外見描写</h4>
+                  <h4>外見</h4>
                   <p id="res-appearance"></p>
                 </div>
 
                 <div class="res-section">
-                  <h4>性格・特殊能力・弱点</h4>
+                  <h4>性格・能力・弱点</h4>
                   <p id="res-ability"></p>
                 </div>
 
                 <div class="res-actions">
                   <button type="button" class="btn btn-emerald btn-sm" id="btn-goto-battle-from-result">
-                    ⚔️ この個体でレート戦へ
+                    ⚔️ レート戦へ
                   </button>
-                  <span class="sync-status mono" id="res-sync-status">図鑑保存済み</span>
+                  <span class="sync-status mono" id="res-sync-status">保存済み</span>
                 </div>
               </div>
             </article>
@@ -221,18 +295,15 @@
         </div>
       </section>
 
-      <!-- ==================== 02. 標本図鑑 ==================== -->
+      <!-- ==================== 02. 図鑑 ==================== -->
       <section id="view-codex" class="lab-view">
         <div class="panel">
           <div class="panel-head">
-            <div>
-              <span class="panel-code">ARCHIVE // ローカル保存個体</span>
-              <h2 class="panel-title">錬成済みキャラクター図鑑</h2>
-            </div>
+            <h2 class="panel-title">標本図鑑</h2>
             <div class="filter-pills">
               <button type="button" class="btn btn-sm btn-amber codex-filter active" data-filter="all">すべて</button>
-              <button type="button" class="btn btn-sm btn-ghost codex-filter" data-filter="human">人間 (50%〜)</button>
-              <button type="button" class="btn btn-sm btn-ghost codex-filter" data-filter="monster">人外 (〜49%)</button>
+              <button type="button" class="btn btn-sm btn-ghost codex-filter" data-filter="human">人間</button>
+              <button type="button" class="btn btn-sm btn-ghost codex-filter" data-filter="monster">人外</button>
             </div>
           </div>
 
@@ -244,27 +315,20 @@
       <section id="view-battle" class="lab-view">
         <div class="panel">
           <div class="panel-head">
-            <div>
-              <span class="panel-code">ARENA // 2大リーグ制オンラインレート戦</span>
-              <h2 class="panel-title">バトルフィールド</h2>
-            </div>
+            <h2 class="panel-title">レート戦</h2>
             <div class="league-switch">
-              <button type="button" class="btn btn-sm btn-emerald league-btn active" data-league="human">
-                👤 人間戦 (人間度50〜100%)
-              </button>
-              <button type="button" class="btn btn-sm btn-ghost league-btn" data-league="monster">
-                👾 人外戦 (人間度0〜49%)
-              </button>
+              <button type="button" class="btn btn-sm btn-emerald league-btn active" data-league="human">人間戦 (50〜100%)</button>
+              <button type="button" class="btn btn-sm btn-ghost league-btn" data-league="monster">人外戦 (0〜49%)</button>
             </div>
           </div>
 
           <div class="battle-setup">
             <div class="form-group">
-              <label for="battle-char-select" class="mono">出場個体を選択（該当リーグ資格あり）</label>
+              <label for="battle-char-select">出場個体</label>
               <select id="battle-char-select" class="input-field"></select>
             </div>
             <button type="button" class="btn btn-primary" id="btn-start-battle">
-              ⚔️ マッチング＆バトル開始
+              ⚔️ バトル開始
             </button>
           </div>
           <p class="helper-text" id="battle-league-note"></p>
@@ -272,18 +336,17 @@
           <!-- バトルステージ -->
           <div id="battle-stage" class="battle-stage hidden">
             <div class="combatants-grid">
-              <!-- 自キャラ -->
               <div class="combatant-card player-side">
-                <div class="combatant-tag mono">YOU // CHALLENGER</div>
+                <div class="combatant-tag mono">YOU</div>
                 <div class="combatant-img-box">
                   <img id="bat-p-img" alt="自キャラ" class="hidden" />
                   <div id="bat-p-fallback" class="combatant-fallback"></div>
                 </div>
                 <h3 id="bat-p-name">-</h3>
                 <div class="combatant-meta mono">
-                  <span>人間度: <strong id="bat-p-humanity">0</strong>%</span>
-                  <span>体重: <strong id="bat-p-weight">0</strong>kg</span>
-                  <span>R: <strong id="bat-p-rating">1500</strong></span>
+                  <span>人間度 <strong id="bat-p-humanity">0</strong>%</span>
+                  <span><strong id="bat-p-weight">0</strong>kg</span>
+                  <span>R:<strong id="bat-p-rating">1500</strong></span>
                 </div>
                 <div class="hp-bar-wrap">
                   <div class="hp-label mono"><span>HP</span><span id="bat-p-hp-text">100%</span></div>
@@ -293,7 +356,6 @@
 
               <div class="vs-divider mono">VS</div>
 
-              <!-- 相手キャラ -->
               <div class="combatant-card enemy-side">
                 <div class="combatant-tag mono" id="bat-e-tag">OPPONENT</div>
                 <div class="combatant-img-box">
@@ -302,9 +364,9 @@
                 </div>
                 <h3 id="bat-e-name">-</h3>
                 <div class="combatant-meta mono">
-                  <span>人間度: <strong id="bat-e-humanity">0</strong>%</span>
-                  <span>体重: <strong id="bat-e-weight">0</strong>kg</span>
-                  <span>R: <strong id="bat-e-rating">1500</strong></span>
+                  <span>人間度 <strong id="bat-e-humanity">0</strong>%</span>
+                  <span><strong id="bat-e-weight">0</strong>kg</span>
+                  <span>R:<strong id="bat-e-rating">1500</strong></span>
                 </div>
                 <div class="hp-bar-wrap">
                   <div class="hp-label mono"><span>HP</span><span id="bat-e-hp-text">100%</span></div>
@@ -313,13 +375,10 @@
               </div>
             </div>
 
-            <!-- ターン実況ログ -->
             <div class="battle-log-box">
-              <div class="panel-code">COMBAT TELEMETRY LOG</div>
               <div id="battle-log-entries" class="battle-log-entries"></div>
             </div>
 
-            <!-- 勝敗＆レート変動結果 -->
             <div id="battle-verdict-box" class="battle-verdict hidden">
               <div class="verdict-banner mono" id="verdict-banner">WIN</div>
               <div class="verdict-rating mono" id="verdict-rating-change">RATE: 1500 → 1516 (+16)</div>
@@ -333,13 +392,10 @@
       <section id="view-ranking" class="lab-view">
         <div class="panel">
           <div class="panel-head">
-            <div>
-              <span class="panel-code">LEADERBOARD // TOP 10</span>
-              <h2 class="panel-title">リーグ別ランキング</h2>
-            </div>
+            <h2 class="panel-title">TOP10 ランキング</h2>
             <div class="league-switch">
-              <button type="button" class="btn btn-sm btn-emerald rank-league-btn active" data-league="human">👤 人間戦 TOP10</button>
-              <button type="button" class="btn btn-sm btn-ghost rank-league-btn" data-league="monster">👾 人外戦 TOP10</button>
+              <button type="button" class="btn btn-sm btn-emerald rank-league-btn active" data-league="human">人間戦</button>
+              <button type="button" class="btn btn-sm btn-ghost rank-league-btn" data-league="monster">人外戦</button>
               <button type="button" class="btn btn-sm btn-outline" id="btn-refresh-ranking">↻ 更新</button>
             </div>
           </div>
@@ -378,25 +434,19 @@
           </button>
         </div>
       </details>
-      <div class="footer-copy mono">
-        HUMAN TRANSMUTATION SIMULATOR (PROVISIONAL) // CLIENT-SIDE ALCHEMY ENGINE
-      </div>
     </footer>
   </div>
 
-  <!-- ==================== モーダル：118元素＆素材カタログ ==================== -->
+  <!-- ==================== モーダル：素材カタログ ==================== -->
   <div id="modal-catalog" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="catalog-modal-title">
     <div class="modal-backdrop" data-close-modal="modal-catalog"></div>
     <div class="modal-card modal-lg">
       <div class="modal-head">
-        <div>
-          <span class="panel-code">PERIODIC TABLE &amp; SUBSTANCES (118+ ELEMENTS)</span>
-          <h3 id="catalog-modal-title">素材カタログから追加</h3>
-        </div>
+        <h3 id="catalog-modal-title">素材カタログ（全118元素・特殊素材）</h3>
         <button type="button" class="btn btn-ghost btn-sm" data-close-modal="modal-catalog">✕ 閉じる</button>
       </div>
       <div class="catalog-controls">
-        <input type="search" id="catalog-search" class="input-field" placeholder="元素名・記号（例: Au, 金, ウラン, 水）で検索..." />
+        <input type="search" id="catalog-search" class="input-field" placeholder="元素名・記号で検索（例: Au, 金, ウラン, 水）" />
         <div class="catalog-cats" id="catalog-cats"></div>
       </div>
       <div class="catalog-grid" id="catalog-grid"></div>
@@ -408,17 +458,14 @@
     <div class="modal-backdrop" data-close-modal="modal-settings"></div>
     <div class="modal-card">
       <div class="modal-head">
-        <div>
-          <span class="panel-code">SYSTEM CONFIGURATION</span>
-          <h3 id="settings-modal-title">AI API設定（ブラウザ保存）</h3>
-        </div>
+        <h3 id="settings-modal-title">API設定（任意）</h3>
         <button type="button" class="btn btn-ghost btn-sm" data-close-modal="modal-settings">✕ 閉じる</button>
       </div>
       <div class="modal-body">
         <div class="form-group">
           <label for="input-gemini-key" class="mono">Gemini API Key</label>
           <input type="password" id="input-gemini-key" class="input-field mono" placeholder="AIzaSy..." autocomplete="off" />
-          <p class="helper-text">※キーはこのブラウザの localStorage にのみ保存され、外部サーバーへは送信されません（Google AI API と直接通信します）。</p>
+          <p class="helper-text">入力したキーはこのブラウザの localStorage にのみ保存され、Google AI API と直接通信します。</p>
         </div>
         <div class="form-group">
           <label for="select-llm-model" class="mono">テキスト判定モデル</label>
@@ -430,14 +477,14 @@
         <div class="form-group">
           <label for="select-image-mode" class="mono">画像生成エンジン</label>
           <select id="select-image-mode" class="input-field mono">
-            <option value="imagen">Gemini Imagen 3（Gemini APIキー使用・失敗時フォールバック）</option>
-            <option value="pollinations">無料画像生成フォールバック（APIキー不要）</option>
-            <option value="svg">生成しない（錬成陣グラフィックのみ）</option>
+            <option value="imagen">Gemini Imagen 3（失敗時フォールバック）</option>
+            <option value="pollinations">無料画像生成フォールバック（キー不要）</option>
+            <option value="svg">生成しない（魔法陣グラフィックのみ）</option>
           </select>
         </div>
         <div class="modal-actions">
           <button type="button" class="btn btn-ghost btn-sm" id="btn-clear-api-key">キーを削除</button>
-          <button type="button" class="btn btn-emerald" id="btn-save-settings">設定を保存</button>
+          <button type="button" class="btn btn-emerald" id="btn-save-settings">保存</button>
         </div>
       </div>
     </div>
